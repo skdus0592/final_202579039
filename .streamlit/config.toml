@@ -1,0 +1,7 @@
+# 따릉이 초록 테마
+[theme]
+base = "light"
+primaryColor = "#1E9E4A"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#EEF7F0"
+textColor = "#1F2D24"
