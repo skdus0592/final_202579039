@@ -2,7 +2,7 @@
 
 명세
 - 입력: 화면에서 받은 요일, 대여소 유형, 거치대 수, 기온, 강수량, 풍속 / results/model.joblib
-- 출력: 예측 결과와 '많음' 확률, 범위 밖 경고, 한계 안내문, 사이드바의 앱·모델 설명
+- 출력: 예측 결과와 '많음' 확률, 범위 밖 경고, 한계 안내문
 - 하면 안 되는 일: raw/ 원본이나 data/를 읽지 않는다(배포 저장소에 raw/가 없다)
 - 실패 시 동작: 모델 파일이 없으면 안내를 띄우고 멈춘다. 있을 수 없는 값은 예측하지 않고 거절한다
 """
@@ -36,34 +36,27 @@ if not MODEL_PATH.exists():
 bundle = load_bundle()
 model, ranges, cats = bundle["model"], bundle["ranges"], bundle["categories"]
 
-# ---------- 사이드바: 앱 설명 ----------
-with st.sidebar:
-    st.header("🚲 앱 소개")
-    st.write("대여소의 하루 조건을 넣으면 그날 대여가 「많음」인지 「적음」인지 알려 주는 앱입니다.")
-
-    st.subheader("사용 방법")
-    st.markdown(
-        "1. 요일과 대여소 유형을 고릅니다.\n"
-        "2. 거치대 수와 그날의 날씨(기온·강수량·풍속)를 넣습니다.\n"
-        "3. 아래 **예측 결과**를 확인합니다."
-    )
-
-    st.subheader("사용한 모델")
-    st.markdown(
-        f"- 모델: **{bundle['name']}**\n"
-        f"- 테스트 정확도: **{bundle['test_accuracy']:.3f}**\n"
-        "- 비교 기준(전부 「적음」으로 찍기): 0.706"
-    )
-
-    st.subheader("학습한 값의 범위")
-    st.caption("이 범위를 벗어나면 화면에 경고가 뜹니다.")
-    units = {"거치대수": "개", "기온": "℃", "강수량": "mm", "풍속": "m/s"}
-    st.markdown("\n".join(f"- {c}: {lo:g}{units[c]}부터 {hi:g}{units[c]}까지" for c, (lo, hi) in ranges.items()))
-
-    st.divider()
-    st.caption("데이터: 딥러닝기초 기말 프로젝트 A 그룹 가상 데이터")
+# ---------- 꾸미기: 위쪽 구름, 아래쪽 흔들리는 풀 ----------
+DECOR_CSS = """
+<style>
+.sky {position: relative; height: 56px; overflow: hidden; margin-bottom: -10px;}
+.cloud {position: absolute; font-size: 34px; opacity: 0.85; animation: drift linear infinite;}
+.c1 {top: 4px;  animation-duration: 38s; animation-delay: -5s;}
+.c2 {top: 18px; font-size: 26px; animation-duration: 52s; animation-delay: -30s;}
+.c3 {top: 0px;  font-size: 30px; animation-duration: 45s; animation-delay: -18s;}
+@keyframes drift {from {left: -60px;} to {left: 100%;}}
+.grass {display: flex; justify-content: space-around; margin-top: 28px; font-size: 30px;}
+.grass span {display: inline-block; transform-origin: bottom center; animation: sway 2.6s ease-in-out infinite;}
+.grass span:nth-child(odd) {animation-delay: -1.3s;}
+@keyframes sway {0%, 100% {transform: rotate(-8deg);} 50% {transform: rotate(8deg);}}
+</style>
+"""
+SKY = '<div class="sky"><span class="cloud c1">☁️</span><span class="cloud c2">☁️</span><span class="cloud c3">☁️</span></div>'
+GRASS = '<div class="grass">' + "".join(f"<span>{g}</span>" for g in "🌱🌿🌱🌾🌿🌱🌿🌾🌱🌿") + "</div>"
+st.markdown(DECOR_CSS, unsafe_allow_html=True)
 
 # ---------- 본문 ----------
+st.markdown(SKY, unsafe_allow_html=True)
 st.title("🚲 따릉이 대여 많음/적음 예측")
 st.caption("대여소의 하루 조건을 넣으면 그날 대여가 「많음」인지 「적음」인지 분류합니다.")
 
@@ -114,3 +107,5 @@ st.caption(f"사용 모델: {bundle['name']} · 테스트 정확도 {bundle['tes
 st.subheader("이 앱의 한계")
 for i, t in enumerate(LIMITS, 1):
     st.markdown(f"{i}. {t}")
+
+st.markdown(GRASS, unsafe_allow_html=True)
