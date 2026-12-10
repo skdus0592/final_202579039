@@ -30,7 +30,7 @@
 ```bash
 python -m venv .venv
 .venv\Scripts\activate          # macOS·Linux: source .venv/bin/activate
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 
 # raw/따릉이_A.csv 를 넣은 뒤
 python clean.py
